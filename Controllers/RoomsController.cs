@@ -6,7 +6,7 @@ namespace StudioManagement.Controllers;
 
 [ApiController]
 [Route("api/rooms")]
-public class RoomsController(CatalogService service) : ControllerBase
+public class RoomsController(RoomService service) : ControllerBase
 {
     [HttpGet]
     public ActionResult<IReadOnlyList<LookupDto>> GetRooms()

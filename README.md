@@ -47,17 +47,34 @@ Swagger'da `GET /api/dashboard/summary` → **Try it out** → **Execute** →
 5. `DTOs/DashboardSummaryDto.cs`: servis bu DTO'yu oluşturur; controller'ın
    yanıtı ASP.NET Core tarafından camelCase JSON'a çevrilir.
 
-Kısa dosya haritası:
+### Bir endpoint'in dosyasını nasıl bulursunuz?
 
-```text
-DashboardController.GetSummary → DashboardService.GetSummary
-  → IStudioRepository.GetRooms / GetMembers / GetTrainers
-  → MockStudioRepository (Memory) veya PostgresStudioRepository (Postgres)
-  → DashboardSummaryDto → HTTP 200 JSON
-Program.cs: çalışan repository seçimi, DI, CORS ve public demo sınırı
-Models/: veri kayıtları         DTOs/: istemci JSON sözleşmeleri
-database/: şema ve sentetik seed       Dockerfile: Render container'ı
-```
+Önce Swagger'da metodu ve adresi bulun. `Controllers/` altında ilgili
+`[Route]` satırını açın ve controller'ın kurucusunda adı yazan servise geçin.
+İş kuralını servis, veriyi okuma ve yazmayı repository üstlenir.
+
+| Alan | HTTP giriş noktası | İş kuralının dosyası |
+|---|---|---|
+| Özet kartları | `DashboardController.cs` | `DashboardService.cs` |
+| Salonlar | `RoomsController.cs` | `RoomService.cs` |
+| Eğitmenler ve saatlik ücret | `TrainersController.cs` | `TrainerService.cs` |
+| Ders türleri | `LessonTypesController.cs` | `LessonTypeService.cs` |
+| Ders programı | `SessionsController.cs` | `SessionService.cs` |
+| Üye listesi ve üye adı | `MembersController.cs` | `MemberService.cs` |
+| Üyenin ders seçimleri | `MembersController.cs` | `MemberLessonService.cs` |
+| Aylık aidat ve dönem ödemesi | `MembersController.cs` | `MembershipFeeService.cs` |
+
+Örneğin `PUT /api/trainers/1/fee` için
+`TrainersController.UpdateFee → TrainerService.UpdateTrainerFee →
+IStudioRepository.UpdateTrainer` yolunu izleyin. Ücretin geçerli olup olmadığını
+servis kontrol eder; çalışan repository tutarı kaydeder.
+
+Controller dosyaları `Controllers/`, tabloda adı geçen servisler `Services/`
+altındadır. `Repositories/IStudioRepository.cs` ortak veri erişim sözleşmesidir:
+`MockStudioRepository.cs` bellekle, `PostgresStudioRepository.cs` PostgreSQL'le
+çalışır. `Models/` veri kayıtlarını, `DTOs/` JSON istek ve yanıt sözleşmelerini
+tutar. `Program.cs` servisleri ve çalışan repository'yi bağlar, CORS'u ve public
+demo sınırını ayarlar.
 
 `Program.cs`, `Storage:Provider` ayarına göre repository'yi kaydeder.
 Bellek repository'si `Singleton` olduğu için tüm HTTP istekleri aynı veriyi görür;
@@ -89,17 +106,17 @@ Tablodaki JSON yanıt örneğidir; listeler kısaltılmıştır. `{id}` sayıdı
 |---|---|---|---|
 | HomePage kartları | GET `/api/dashboard/summary` | DashboardService.GetSummary | `{"rooms":3,"members":12,"trainers":4}` |
 | ScheduleTable | GET `/api/sessions/today` | SessionService.GetToday | `[{"id":1,"time":"17.00","lesson":"Reformer","room":"Salon 1","trainer":"Ece"}]` |
-| Salonlar / oturum seçimi | GET `/api/rooms` | CatalogService.GetRooms | `[{"id":1,"name":"Salon 1"}]` |
-| Eğitmenler / oturum seçimi | GET `/api/trainers` | CatalogService.GetTrainers | `[{"id":1,"name":"Ece"}]` |
-| Eğitmen ücreti | GET / PUT `/api/trainers/{id}/fee` | CatalogService.GetTrainerFee / UpdateTrainerFee | `{"trainerId":1,"hourlyFee":600,"currency":"TRY"}` |
-| Ders türü seçimi | GET `/api/lesson-types` | CatalogService.GetLessonTypes | `[{"id":1,"name":"Reformer"}]` |
+| Salonlar / oturum seçimi | GET `/api/rooms` | RoomService.GetRooms | `[{"id":1,"name":"Salon 1"}]` |
+| Eğitmenler / oturum seçimi | GET `/api/trainers` | TrainerService.GetTrainers | `[{"id":1,"name":"Ece"}]` |
+| Eğitmen ücreti | GET / PUT `/api/trainers/{id}/fee` | TrainerService.GetTrainerFee / UpdateTrainerFee | `{"trainerId":1,"hourlyFee":600,"currency":"TRY"}` |
+| Ders türü seçimi | GET `/api/lesson-types` | LessonTypeService.GetLessonTypes | `[{"id":1,"name":"Reformer"}]` |
 | Ders Programı | GET `/api/sessions?date=2026-12-03&roomId=1` | SessionService.GetSessions | `[{"id":1,"date":"2026-12-03","time":"17.00","lessonTypeId":1,"lesson":"Reformer","roomId":1,"room":"Salon 1","trainerId":1,"trainer":"Ece"}]` |
 | Oturum detayı / kaydet | GET / PUT `/api/sessions/{id}`, POST `/api/sessions` | SessionService.GetById / Update / Create | `{"id":5,"date":"2026-12-03","time":"19.00","lessonTypeId":1,"lesson":"Reformer","roomId":1,"room":"Salon 1","trainerId":1,"trainer":"Ece"}` |
 | Üyeler | GET `/api/members` | MemberService.GetMembers | `[{"id":1,"name":"Örnek Üye 01"}]` |
 | Üye detayı / kaydet | GET / PUT `/api/members/{id}`, POST `/api/members` | MemberService.GetById / Update / Create | `{"id":13,"name":"Kurgusal Üye"}` |
-| Üyenin dersleri | GET / PUT `/api/members/{id}/lessons` | MemberService.GetLessons / UpdateLessons | `{"memberId":1,"lessons":[{"id":1,"name":"Reformer"}]}` |
-| Aylık aidat tanımı | GET / PUT `/api/members/{id}/monthly-fee` | MemberService.GetMonthlyFee / UpdateMonthlyFee | `{"memberId":1,"monthlyFee":1800,"currency":"TRY"}` |
-| Dönem ödeme durumu | GET / PUT `/api/members/{id}/dues/{period}` | MemberService.GetDue / UpdateDue | `{"memberId":1,"period":"2026-12","amount":1800,"isPaid":true,"isRecorded":true,"currency":"TRY"}` |
+| Üyenin dersleri | GET / PUT `/api/members/{id}/lessons` | MemberLessonService.GetLessons / UpdateLessons | `{"memberId":1,"lessons":[{"id":1,"name":"Reformer"}]}` |
+| Aylık aidat tanımı | GET / PUT `/api/members/{id}/monthly-fee` | MembershipFeeService.GetMonthlyFee / UpdateMonthlyFee | `{"memberId":1,"monthlyFee":1800,"currency":"TRY"}` |
+| Dönem ödeme durumu | GET / PUT `/api/members/{id}/dues/{period}` | MembershipFeeService.GetDue / UpdateDue | `{"memberId":1,"period":"2026-12","amount":1800,"isPaid":true,"isRecorded":true,"currency":"TRY"}` |
 
 Tarih ve salon filtreleri isteğe bağlıdır; beraber kullanılırsa iki koşul da
 uygulanır. `date` İzmir yerel günüdür; UTC zaman damgası değildir.
@@ -127,8 +144,7 @@ kaydeder. Sonraki aylık ücret değişiklikleri kayıtlı dönemleri değiştir
 
 ## React bağlantısı
 
-Çalışma alanında `studio-management-ui` bulunmadı; verilen alan adları esas
-alındı. Frontend dosyaları değiştirilmedi. Vite varsayılan adresi
+React arayüzü ayrı `studio-management-ui` deposundadır. Vite varsayılan adresi
 `http://localhost:5173`, `appsettings.json` → `Cors:AllowedOrigins` içinde izinlidir.
 Başka bir yerel port kullanıyorsanız yalnızca o origin'i ekleyip API'yi yeniden
 başlatın. `127.0.0.1` ile `localhost` farklı origin'lerdir.

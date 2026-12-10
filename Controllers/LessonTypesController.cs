@@ -6,7 +6,7 @@ namespace StudioManagement.Controllers;
 
 [ApiController]
 [Route("api/lesson-types")]
-public class LessonTypesController(CatalogService service) : ControllerBase
+public class LessonTypesController(LessonTypeService service) : ControllerBase
 {
     [HttpGet]
     public ActionResult<IReadOnlyList<LookupDto>> GetLessonTypes()

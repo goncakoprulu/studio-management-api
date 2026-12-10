@@ -6,7 +6,7 @@ namespace StudioManagement.Controllers;
 
 [ApiController]
 [Route("api/trainers")]
-public class TrainersController(CatalogService service) : ControllerBase
+public class TrainersController(TrainerService service) : ControllerBase
 {
     [HttpGet]
     public ActionResult<IReadOnlyList<LookupDto>> GetTrainers()
