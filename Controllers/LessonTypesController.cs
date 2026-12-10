@@ -9,6 +9,7 @@ namespace StudioManagement.Controllers;
 public class LessonTypesController(LessonTypeService service) : ControllerBase
 {
     [HttpGet]
+    [HttpGet("getLessonTypes", Order = 1)]
     public ActionResult<IReadOnlyList<LookupDto>> GetLessonTypes()
     {
         return Ok(service.GetLessonTypes());

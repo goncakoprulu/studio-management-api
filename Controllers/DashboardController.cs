@@ -9,6 +9,7 @@ namespace StudioManagement.Controllers;
 public class DashboardController(DashboardService service) : ControllerBase
 {
     [HttpGet("summary")]
+    [HttpGet("getDashboardSummary", Order = 1)]
     public ActionResult<DashboardSummaryDto> GetSummary()
     {
         return Ok(service.GetSummary());
