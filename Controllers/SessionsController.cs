@@ -28,6 +28,7 @@ public class SessionsController(SessionService service) : ControllerBase
     public ActionResult<SessionDto> Create(SessionRequest request)
     {
         var session = service.Create(request);
+        // 201 yanıtının Location başlığı, yeni oturumun okunabileceği adresi gösterir.
         return CreatedAtAction(nameof(GetById), new { id = session.Id }, session);
     }
 

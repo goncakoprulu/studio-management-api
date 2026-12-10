@@ -2,6 +2,7 @@ using StudioManagement.Models;
 
 namespace StudioManagement.Repositories;
 
+// Servis aynı metotları çağırır; verinin bellekten mi veritabanından mı geldiğini bilmez.
 public interface IStudioRepository
 {
     // Salon, eğitmen ve ders türü

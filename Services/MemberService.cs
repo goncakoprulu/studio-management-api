@@ -7,6 +7,7 @@ namespace StudioManagement.Services;
 
 public class MemberService(IStudioRepository repository)
 {
+    // Repository'den gelen üye kayıtlarını, ekrana gereken alanları taşıyan DTO'lara çevirir.
     public IReadOnlyList<MemberDto> GetMembers() => repository.GetMembers().Select(ToDto).ToArray();
     public MemberDto GetById(int id) => ToDto(GetRequiredMember(id));
     public MemberDto Create(MemberRequest request) => ToDto(repository.AddMember(ValidateName(request.Name)));

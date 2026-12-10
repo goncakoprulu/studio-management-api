@@ -10,6 +10,7 @@ public class MembershipFeeService(IStudioRepository repository, MemberService me
 {
     public MonthlyFeeDto GetMonthlyFee(int id) => new(id, members.GetRequiredMember(id).MonthlyFee, "TRY");
 
+    // Aylık aidat tutarını değiştirir; örneğin Aralık ayına ait bir ödeme kaydı oluşturmaz.
     public MonthlyFeeDto UpdateMonthlyFee(int id, MonthlyFeeRequest request)
     {
         members.GetRequiredMember(id);

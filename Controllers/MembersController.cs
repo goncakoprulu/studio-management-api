@@ -14,6 +14,7 @@ public class MembersController(
     [HttpGet("getMembers")]
     public ActionResult<IReadOnlyList<MemberDto>> GetMembers()
     {
+        // Listeyi MemberService'ten alıp 200 OK ile arayüze döndürür.
         return Ok(members.GetMembers());
     }
 
