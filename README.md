@@ -28,7 +28,7 @@ Yerel örnek HTTP kullanır, HTTPS sertifikası kurulumu gerektirmez.
 
 ## Derste izlenecek istek
 
-Swagger'da `GET /api/dashboard/summary` → **Try it out** → **Execute** →
+Swagger'da `GET /api/dashboard/getDashboardSummary` → **Try it out** → **Execute** →
 **Response body** alanını okuyun:
 
 ```json
@@ -64,7 +64,7 @@ Swagger'da `GET /api/dashboard/summary` → **Try it out** → **Execute** →
 | Üyenin ders seçimleri | `MembersController.cs` | `MemberLessonService.cs` |
 | Aylık aidat ve dönem ödemesi | `MembersController.cs` | `MembershipFeeService.cs` |
 
-Örneğin `PUT /api/trainers/1/fee` için
+Örneğin `PUT /api/trainers/updateTrainerFee/1` için
 `TrainersController.UpdateFee → TrainerService.UpdateTrainerFee →
 IStudioRepository.UpdateTrainer` yolunu izleyin. Ücretin geçerli olup olmadığını
 servis kontrol eder; çalışan repository tutarı kaydeder.
@@ -81,7 +81,7 @@ Bellek repository'si `Singleton` olduğu için tüm HTTP istekleri aynı veriyi 
 servisler `Scoped` olduğu için her istekte oluşturulur. Üye ekleyince özetin
 üye sayısı da artar; sayılar sabit JSON değildir.
 
-`GET /api/sessions/today` başlangıç yanıtı:
+`GET /api/sessions/getTodaySessions` başlangıç yanıtı:
 
 ```json
 [
@@ -101,9 +101,8 @@ temsil eder. C# `record` ifadeleri değiştirilemez veri kayıtlarıdır;
 
 React’in Network panelinde isteğin amacı URL’den okunur: örneğin `getMembers`
 üye listesini getirir, `updateMember/13` 13 numaralı üyeyi günceller. Aşağıdaki
-açıklayıcı yollar yeni arayüz içindir; eski yollar da Swagger'da görünür ve
-önceki arayüzleri bozmadan çalışır. POST yanıtındaki `Location` mevcut kısa
-GET yolunu gösterir.
+açıklayıcı yollar API’nin tek geçerli yollarıdır; eski kısa yollar kaldırıldı.
+POST yanıtındaki `Location`, kaydın açıklayıcı GET yolunu gösterir.
 
 Tablodaki JSON yanıt örneğidir; listeler kısaltılmıştır. `{id}` sayıdır,
 `{period}` `yyyy-MM` biçimindedir. Tutarlar TRY, eğitmen ücreti saatliktir.
@@ -252,8 +251,8 @@ gerektirdiği okuma/yazma yetkilerine sahiptir. `anon`, `authenticated` ve
 `service_role` için bu şemanın erişimi kaldırılır. React'e DB parolası,
 bağlantı dizesi veya `service_role` anahtarı verilmez.
 
-**Kalıcılığı gösterme:** Swagger ile POST `/api/members`, gövde
-`{"name":"Kalici Ornek Uye"}` gönderin. Dönen `id` ile GET `/api/members/{id}`
+**Kalıcılığı gösterme:** Swagger ile POST `/api/members/createMember`, gövde
+`{"name":"Kalici Ornek Uye"}` gönderin. Dönen `id` ile GET `/api/members/getMemberById/{id}`
 okuyun. API'yi `Ctrl+C` ile kapatın, aynı Postgres ayarıyla yeniden başlatıp
 aynı GET'i çağırın: kayıt durmalıdır. Seed'i yeniden çalıştırmak gerekmez.
 Memory'ye dönmek için Windows'ta `$env:Storage__Provider="Memory"`, Mac'te
@@ -272,7 +271,7 @@ Render'da ileride **New → Web Service → Docker** seçildiğinde:
 | Root Directory / Docker Build Context | `StudioManagement.csproj` bulunan repo kökü (`.`) |
 | Dockerfile Path | `./Dockerfile` |
 | Docker Command | Boş bırakın; Dockerfile ENTRYPOINT kullanılır |
-| Health Check Path | `/api/dashboard/summary` |
+| Health Check Path | `/api/dashboard/getDashboardSummary` |
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
 | `Storage__Provider` | `Memory` |
 | `Demo__Public` | `true` |
@@ -283,11 +282,11 @@ Render'da ileride **New → Web Service → Docker** seçildiğinde:
 
 Origin'de path veya sonda `/` kullanmayın. İlk CORS girdisini değiştirince
 varsayılan localhost girdisi de değiştirilir. CORS erişim yetkilendirmesi değildir.
-Sunucu tarafında yalnızca iki sentetik okuma işlemi, eski ve açıklayıcı yollarıyla açıktır:
+Sunucu tarafında yalnızca şu iki sentetik okuma işlemi açıktır:
 
 ```text
-GET /api/dashboard/summary           veya /api/dashboard/getDashboardSummary
-GET /api/sessions/today               veya /api/sessions/getTodaySessions
+GET /api/dashboard/getDashboardSummary
+GET /api/sessions/getTodaySessions
 ```
 
 Bu yollar için GET’e yönelik CORS preflight OPTIONS desteklenir. Üyeler, aidat, ücret,
@@ -308,12 +307,12 @@ istemciye açıktır, yalnızca API adresini koyun. Yukarıdaki React fetch örn
 bu ayarı kullanır. Dağıtımdan sonra canlı GET doğrulaması:
 
 ```sh
-curl https://<servis-adiniz>.onrender.com/api/dashboard/summary
-curl https://<servis-adiniz>.onrender.com/api/sessions/today
+curl https://<servis-adiniz>.onrender.com/api/dashboard/getDashboardSummary
+curl https://<servis-adiniz>.onrender.com/api/sessions/getTodaySessions
 ```
 
 İlk yanıt `{"rooms":3,"members":12,"trainers":4}` olmalı; ikinci yanıtta
-`id,time,lesson,room,trainer` alanları görülmeli. `/api/members` ise 404 dönmeli.
+`id,time,lesson,room,trainer` alanları görülmeli. `/api/members/getMembers` ise 404 dönmeli.
 Bu teslim sırasında Render deploy veya canlı Supabase değişikliği yapılmadı.
 
 Yerel container kontrolü (Docker kuruluysa):
@@ -323,7 +322,7 @@ docker build -t studio-management-api .
 docker run --rm -p 5052:10000 -e Cors__AllowedOrigins__0=http://localhost:5173 studio-management-api
 ```
 
-Container adresi `http://localhost:5052/api/dashboard/summary`; burada Swagger
+Container adresi `http://localhost:5052/api/dashboard/getDashboardSummary`; burada Swagger
 kapalıdır. Yerel Swagger için en baştaki `dotnet run` komutunu kullanın.
 
 ## Sık takılınan yerler ve doğrulama

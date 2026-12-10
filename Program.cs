@@ -100,9 +100,7 @@ if (publicDemo)
     app.Use(async (context, next) =>
     {
         var path = context.Request.Path.Value?.TrimEnd('/');
-        var allowedPath = string.Equals(path, "/api/dashboard/summary", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(path, "/api/dashboard/getDashboardSummary", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(path, "/api/sessions/today", StringComparison.OrdinalIgnoreCase)
+        var allowedPath = string.Equals(path, "/api/dashboard/getDashboardSummary", StringComparison.OrdinalIgnoreCase)
             || string.Equals(path, "/api/sessions/getTodaySessions", StringComparison.OrdinalIgnoreCase);
         var allowedMethod = HttpMethods.IsGet(context.Request.Method)
             || (HttpMethods.IsOptions(context.Request.Method)

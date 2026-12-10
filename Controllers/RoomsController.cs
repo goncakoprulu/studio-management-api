@@ -8,8 +8,7 @@ namespace StudioManagement.Controllers;
 [Route("api/rooms")]
 public class RoomsController(RoomService service) : ControllerBase
 {
-    [HttpGet]
-    [HttpGet("getRooms", Order = 1)]
+    [HttpGet("getRooms")]
     public ActionResult<IReadOnlyList<LookupDto>> GetRooms()
     {
         return Ok(service.GetRooms());

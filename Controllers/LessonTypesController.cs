@@ -8,8 +8,7 @@ namespace StudioManagement.Controllers;
 [Route("api/lesson-types")]
 public class LessonTypesController(LessonTypeService service) : ControllerBase
 {
-    [HttpGet]
-    [HttpGet("getLessonTypes", Order = 1)]
+    [HttpGet("getLessonTypes")]
     public ActionResult<IReadOnlyList<LookupDto>> GetLessonTypes()
     {
         return Ok(service.GetLessonTypes());
