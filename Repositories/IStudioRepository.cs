@@ -2,6 +2,7 @@ using StudioManagement.Models;
 
 namespace StudioManagement.Repositories;
 
+// Veri okumak veya yazmak için hangi metotların kullanılacağını tanımlar.
 // Servis aynı metotları çağırır; verinin bellekten mi veritabanından mı geldiğini bilmez.
 public interface IStudioRepository
 {

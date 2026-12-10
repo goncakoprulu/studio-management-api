@@ -4,6 +4,7 @@ using StudioManagement.Services;
 
 namespace StudioManagement.Controllers;
 
+// Programı listeler; oturum ekleme ve güncelleme isteklerini servise iletir.
 [ApiController]
 [Route("api/sessions")]
 public class SessionsController(SessionService service) : ControllerBase

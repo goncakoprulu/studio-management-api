@@ -4,6 +4,7 @@ using StudioManagement.Services;
 
 namespace StudioManagement.Controllers;
 
+// Eğitmen seçim listesi ve saatlik ücret isteklerini karşılar.
 [ApiController]
 [Route("api/trainers")]
 public class TrainersController(TrainerService service) : ControllerBase

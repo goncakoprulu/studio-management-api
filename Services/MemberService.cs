@@ -5,6 +5,7 @@ using StudioManagement.Repositories;
 
 namespace StudioManagement.Services;
 
+// Üye profillerini yönetir; oluşturma veya güncellemede üye adını doğrular.
 public class MemberService(IStudioRepository repository)
 {
     // Repository'den gelen üye kayıtlarını, ekrana gereken alanları taşıyan DTO'lara çevirir.

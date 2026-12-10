@@ -3,6 +3,7 @@ using StudioManagement.Repositories;
 
 namespace StudioManagement.Services;
 
+// Eğitmen listesini ve saatlik ücret bilgisini yönetir.
 public class TrainerService(IStudioRepository repository)
 {
     public IReadOnlyList<LookupDto> GetTrainers()

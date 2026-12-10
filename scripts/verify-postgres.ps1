@@ -1,4 +1,5 @@
 param([int]$DatabasePort = 55439, [int]$ApiPort = 5053)
+# Geçici PostgreSQL ile, API yeniden başlatıldığında kayıtların kalıp kalmadığını kontrol eder.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $container = 'studio-pg-test-' + [Guid]::NewGuid().ToString('N').Substring(0, 10)

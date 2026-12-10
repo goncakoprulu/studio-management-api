@@ -1,3 +1,4 @@
+// API başlarken depolamayı, servisleri, tarayıcı erişimini ve HTTP yollarını ayarlar.
 using Microsoft.AspNetCore.Mvc;
 using StudioManagement.Controllers;
 using StudioManagement.Repositories;

@@ -4,6 +4,7 @@ using StudioManagement.Services;
 
 namespace StudioManagement.Controllers;
 
+// Üye, ders kaydı ve aidat isteklerini ilgili servislere yönlendirir.
 [ApiController]
 [Route("api/members")]
 public class MembersController(

@@ -4,6 +4,7 @@ using StudioManagement.Services;
 
 namespace StudioManagement.Repositories;
 
+// Veritabanı olmadan çalışabilmek için örnek kayıtları uygulama belleğinde tutar.
 public class MockStudioRepository : IStudioRepository
 {
     private readonly object gate = new();

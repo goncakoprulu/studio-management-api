@@ -1,4 +1,5 @@
 param([string]$BaseUrl = 'http://localhost:5050')
+# API yanıtlarını, eski yolların kapalı olduğunu ve tarayıcı erişimini kontrol eder.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $client = New-Object System.Net.Http.HttpClient

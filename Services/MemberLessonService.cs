@@ -4,6 +4,7 @@ using StudioManagement.Repositories;
 
 namespace StudioManagement.Services;
 
+// Üyenin seçili ders türlerini listeler ve yeni seçimlerin geçerliliğini kontrol eder.
 public class MemberLessonService(IStudioRepository repository, MemberService members)
 {
     public MemberLessonsDto GetLessons(int id)
@@ -23,6 +24,7 @@ public class MemberLessonService(IStudioRepository repository, MemberService mem
             throw new ValidationException("Aynı ders türü birden fazla kez seçilemez.");
         var validIds = repository.GetLessonTypes().Select(x => x.Id).ToHashSet();
         if (ids.Any(x => !validIds.Contains(x))) throw new ValidationException("Seçilen ders türlerinden biri mevcut değil.");
+        // Yeni liste eski seçimlerin yerini alır. Boş liste tüm seçimleri kaldırır.
         repository.ReplaceEnrollments(id, ids);
         return GetLessons(id);
     }

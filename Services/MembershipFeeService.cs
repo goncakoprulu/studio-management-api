@@ -6,6 +6,7 @@ using StudioManagement.Repositories;
 
 namespace StudioManagement.Services;
 
+// Varsayılan aylık aidatı ve her aya ait gerçek ödeme kaydını ayrı yönetir.
 public class MembershipFeeService(IStudioRepository repository, MemberService members)
 {
     public MonthlyFeeDto GetMonthlyFee(int id) => new(id, members.GetRequiredMember(id).MonthlyFee, "TRY");

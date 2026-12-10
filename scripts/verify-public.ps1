@@ -1,4 +1,5 @@
 param([string]$BaseUrl = 'http://localhost:5052', [string]$Origin = 'https://class.example')
+# Herkese açık demoda yalnızca özet ve bugünkü program verisinin okunabildiğini kontrol eder.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $client = New-Object System.Net.Http.HttpClient

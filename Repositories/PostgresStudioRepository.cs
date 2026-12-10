@@ -3,6 +3,7 @@ using StudioManagement.Models;
 
 namespace StudioManagement.Repositories;
 
+// Kayıtları kalıcı saklamak için aynı veri işlemlerini PostgreSQL’de yürütür.
 // Aynı sözleşme ve modeller: Controller / Service / DTO katmanları değişmez.
 public class PostgresStudioRepository(NpgsqlDataSource dataSource) : IStudioRepository
 {
